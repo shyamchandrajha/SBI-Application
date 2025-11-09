@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMCC Proposal Return Utility - White Glass Theme</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+        /* --- White Glass Theme Background --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Light, clean background gradient */
+            background: linear-gradient(135deg, #f0f3f8 0%, #e2e8f0 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Glassmorphism Card Style - Adjusted for Light Mode */
+        .glass-card {
+            /* Semi-transparent white background (higher opacity for light mode) */
+            background: rgba(255, 255, 255, 0.85); 
+            border-radius: 20px; 
+            /* Softer, darker shadow for depth */
+            box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.1); 
+            /* The main liquid glass blur effect */
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px);
+            /* Subtle, light border */
+            border: 1px solid rgba(220, 220, 220, 0.7); 
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        @media (min-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr 1.5fr;
+            }
+        }
+
+        /* Styling for Input Fields - Adjusted for Light Mode */
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #d1d5db; /* Light gray border */
+            color: #1f2937; /* Dark text */
+        }
+        .input-field::placeholder {
+            color: #6b7280; /* Medium gray placeholder */
+        }
+        .input-field:focus {
+             box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); /* Focus ring effect */
+        }
+        
+        /* Styling for Select/Checkboxes List - Adjusted for Light Mode */
+        .scrollable-list {
+            max-height: 400px;
+            overflow-y: auto;
+            /* Very light background */
+            background: rgba(249, 250, 251, 0.7); 
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        /* --- Watermark Styling (Darkened for Light Background) --- */
+        .letter-output {
+            min-height: 400px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative; 
+            overflow: hidden; 
+        }
+        
+        .letter-output::before {
+            /* UPDATED WATERMARK CONTENT */
+            content: "STATE BANK OF INDIA \A AMCC MADHUBANI";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg); 
+            font-size: 3rem; 
+            font-weight: 700;
+            /* Medium gray for watermark */
+            color: rgba(180, 180, 180, 0.3); 
+            pointer-events: none; 
+            z-index: 0; 
+            white-space: pre; 
+            text-align: center;
+        }
+        /* -------------------------- */
+        
+        .discrepancy-item {
+            margin-bottom: 8px;
+            padding: 6px;
+            border-radius: 4px;
+            transition: background-color 0.15s;
+        }
+        .discrepancy-item:hover {
+            background-color: rgba(0, 0, 0, 0.03); /* Light hover effect */
+        }
+    </style>
+</head>
+<body class="p-4 lg:p-8">
+
+    <div class="container">
+        <!-- Input Panel: Uses glass-card class, text color changed to dark -->
+        <div class="input-panel glass-card p-6 text-gray-800">
+            <h1 class="text-3xl font-bold mb-6 border-b border-gray-300 pb-2">Proposal Return Utility - AMCC Madhubani</h1>
+
+            <!-- Form Inputs -->
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label for="branchName" class="block text-sm font-medium mb-1">Branch Name</label>
+                    <input type="text" id="branchName" placeholder="e.g., Purnia Branch, Bihar" class="w-full p-3 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 input-field">
+                </div>
+                <div>
+                    <label for="branchCode" class="block text-sm font-medium mb-1">Branch Code (1-5 Digits, e.g., 127)</label>
+                    <input type="text" id="branchCode" pattern="\d{1,5}" placeholder="e.g., 127 or 00127" class="w-full p-3 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 input-field">
+                </div>
+                <div>
+                    <label for="customerName" class="block text-sm font-medium mb-1">Customer / Unit Name</label>
+                    <input type="text" id="customerName" placeholder="e.g., M/s. Shree Traders" class="w-full p-3 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 input-field">
+                </div>
+                <!-- Proposal / Client Ref No. input was removed in a previous step -->
+            </div>
+
+            <!-- Discrepancy Selection -->
+            <h2 class="text-xl font-semibold mb-3">Select Discrepancies (Max 20)</h2>
+            <div id="discrepancyList" class="scrollable-list">
+                <!-- Discrepancy checkboxes will be injected here by JavaScript -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col space-y-3 mt-6">
+                <!-- Button colors remain vibrant for contrast -->
+                <button onclick="generateLetter()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.414L14.586 5A2 2 0 0115 6.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" />
+                    </svg>
+                    Generate Return Letter
+                </button>
+                
+                <button onclick="sendEmail()" id="sendEmailButton" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition duration-150 ease-in-out disabled:opacity-50" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                      <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                    </svg>
+                    Send Email (via Mail Client)
+                </button>
+
+                <button onclick="copyLetter()" id="copyButton" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition duration-150 ease-in-out disabled:opacity-50" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M8 2a1 1 0 000 2h2a1 1 0 100-2H8z" />
+                        <path d="M3 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v6h-4.586l1.293-1.293a1 1 0 00-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L10.414 13H15a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6zm4 5a1 1 0 11-2 0 1 1 0 012 0z" />
+                    </svg>
+                    Copy Letter Text
+                </button>
+            </div>
+            <p id="messageBox" class="text-sm mt-3 text-red-600 text-center"></p>
+        </div>
+
+        <!-- Letter Preview Panel: Uses glass-card class, text color dark by default -->
+        <div class="letter-preview">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">Generated Letter Preview</h2>
+            <div id="letterOutput" class="letter-output glass-card text-gray-800">
+                Please enter the required details and click "Generate Return Letter" to see the output here.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- MASTER DATA ---
+        const DISCREPANCIES = [
+            "Proposal form is incomplete, with mandatory fields left blank or not applicable.",
+            "Customer/Unit name mismatch between the proposal form and supporting KYC documents.",
+            "Signature mismatch observed (form signature differs from ID proof/bank records).",
+            "Required KYC document (e.g., Aadhar, PAN, CIN) is missing or has expired.",
+            "KYC document provided is illegible, blurred, or a poor-quality photocopy.",
+            "Proof of Address document is older than 3 months or deemed invalid.",
+            "Incorrect or incomplete bank account details (IFSC, Account Number) provided.",
+            "Missing photograph of the customer/authorized signatory.",
+            "Details filled in the form show corrections without proper counter-signature/initials.",
+            "Income/Financial proof documents are outdated or do not meet requirement criteria.",
+            "Missing co-applicant documents (KYC/form) where applicable.",
+            "Age proof discrepancy (Date of Birth mismatch or incorrect document provided).",
+            "Nominee details section is incomplete or the nominee's signature is missing.",
+            "Proposal value/amount discrepancy (mismatch between figures and words).",
+            "Stamp duty or mandatory witness signature is missing.",
+            "Date of application is future-dated or missing entirely.",
+            "Declaration section not signed by the applicant.",
+            "Lien marking required on existing assets but not executed/documented.",
+            "Mandate form for SIP/ECS is not attached or contains incorrect details.",
+            "Source of business/Agent Code field is unclear or missing."
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDiscrepancyList();
+        });
+
+        function initializeDiscrepancyList() {
+            const listContainer = document.getElementById('discrepancyList');
+            listContainer.innerHTML = '';
+            DISCREPANCIES.forEach((reason, index) => {
+                const id = `reason-${index}`;
+                // Checkbox colors and labels adjusted for light background
+                const html = `
+                    <div class="discrepancy-item">
+                        <input type="checkbox" id="${id}" value="${reason}" class="mr-2 rounded text-indigo-600 focus:ring-indigo-500 border-gray-400 bg-white">
+                        <label for="${id}" class="text-sm text-gray-800 select-none">${reason}</label>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function getSelectedDiscrepancies() {
+            const checkboxes = document.querySelectorAll('#discrepancyList input[type="checkbox"]:checked');
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function getLetterData() {
+            const branchName = document.getElementById('branchName').value.trim();
+            const branchCode = document.getElementById('branchCode').value.trim();
+            const customerName = document.getElementById('customerName').value.trim();
+            // refNo removed
+            const selectedDiscrepancies = getSelectedDiscrepancies();
+            
+            // Calculate branchEmail: Pad the code with leading zeros to 5 digits
+            let branchEmail = '';
+            if (branchCode) {
+                const paddedCode = branchCode.padStart(5, '0');
+                branchEmail = `sbi.${paddedCode}@sbi.co.in`;
+            }
+            
+            return { branchName, branchEmail, branchCode, customerName, selectedDiscrepancies };
+        }
+
+        function validateInputs(data) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = '';
+            
+            // Check required fields: branchName, customerName, branchCode
+            if (!data.branchName || !data.customerName || !data.branchCode) {
+                messageBox.textContent = 'Please fill in the Branch Name, Branch Code, and Customer Name.';
+                return false;
+            }
+            
+            // Regex to ensure the code is 1 to 5 numeric digits
+            if (!/^\d{1,5}$/.test(data.branchCode)) {
+                messageBox.textContent = 'Branch Code must be 1 to 5 numeric digits.';
+                return false;
+            }
+
+            if (data.selectedDiscrepancies.length === 0) {
+                messageBox.textContent = 'Please select at least one discrepancy reason.';
+                return false;
+            }
+            return true;
+        }
+
+        function generateLetter() {
+            const data = getLetterData();
+            const copyButton = document.getElementById('copyButton');
+            const sendEmailButton = document.getElementById('sendEmailButton');
+            const letterOutput = document.getElementById('letterOutput');
+
+            copyButton.disabled = true;
+            sendEmailButton.disabled = true;
+            
+            if (!validateInputs(data)) {
+                letterOutput.textContent = 'Please enter the required details and click "Generate Return Letter" to see the output here.';
+                return;
+            }
+
+            const currentDate = new Date().toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            // Format the list of discrepancies
+            const discrepancyListText = data.selectedDiscrepancies
+                .map((reason, index) => `${index + 1}. ${reason}`)
+                .join('\n');
+            
+            // --- Letterhead Text (kept at top, even with watermark, for copy/paste integrity) ---
+            const letterheadText = `STATE BANK OF INDIA (भारतीय स्टेट बैंक)
+Agri & MSME Credit Centre (कृषि एवं सूक्ष्म, लघु मध्यम साख केन्द्र)
+Mahanthi Lal Chowk Branch Building, 2nd floor, Opp. Suri High School
+Madhubani, Bihar - 847 211
+Website: https://sbi.bank.in | Contact: +91 8002536999 | Email: cmraccmadhubani.zomuz@sbi.co.in
+------------------------------------------------------------------------------------------------`;
+
+            // Construct the final letter text - REVERTED TO PLAIN TEXT SUBJECT
+            const letterText = `${letterheadText}
+
+Date: ${currentDate}
+
+To,
+The Branch Manager
+${data.branchName}
+Email: ${data.branchEmail}
+
+RETURN OF PROPOSAL
+${data.customerName}
+
+Madam / Dear Sir,
+
+
+We have scrutinized the aforesaid proposal sourced by you and we have identified several deficiencies in the accompanying documentation. Consequently, the proposal is being returned to your branch for mandatory and complete rectification.
+
+The observed discrepancies are listed below:
+
+${discrepancyListText}
+
+
+We request that you review these points, undertake the necessary corrections and re-submit the proposal set in its entirety to AMCC, Madhubani. Please ensure that all field corrections are properly verified, initialed, and counter-signed by the applicant/authorized signatory.
+
+Please note that the processing timeline for this proposal is currently suspended. The process will only resume upon the satisfactory receipt of complete proposal after rectifying all above deficiencies.
+
+We look forward to your immediate attention to this matter to facilitate the swift processing of this proposal.
+
+Yours faithfully,
+
+
+[Chief Manager & Head]
+AMCC, Madhubani - 62843
+`;
+
+            letterOutput.textContent = letterText;
+            copyButton.disabled = false;
+            sendEmailButton.disabled = false;
+        }
+
+        function sendEmail() {
+            const data = getLetterData();
+            const messageBox = document.getElementById('messageBox');
+            const letterOutput = document.getElementById('letterOutput');
+
+            // validateInputs checks all necessary fields, including branchCode, which generates the email
+            if (!validateInputs(data)) {
+                messageBox.textContent = 'Please fix the input errors before sending the email.';
+                return;
+            }
+
+            const subject = `IMMEDIATE ACTION REQUIRED: RETURN OF PROPOSAL - ${data.customerName}`;
+            
+            // URL-encode the subject and body for the mailto link
+            const encodedSubject = encodeURIComponent(subject);
+            // We use the raw text content for the email body
+            const encodedBody = encodeURIComponent(letterOutput.textContent); 
+            
+            // Construct the mailto link using the GENERATED email address
+            const mailtoLink = `mailto:${data.branchEmail}?subject=${encodedSubject}&body=${encodedBody}`;
+            
+            // Open the user's default email client
+            window.location.href = mailtoLink;
+
+            messageBox.textContent = `📧 Mail client opened, addressed to ${data.branchEmail}. Please review and send.`;
+            messageBox.classList.remove('text-red-600');
+            messageBox.classList.add('text-sky-600');
+            
+            setTimeout(() => {
+                messageBox.textContent = '';
+                messageBox.classList.remove('text-sky-600');
+            }, 5000);
+        }
+
+        function copyLetter() {
+            const letterOutput = document.getElementById('letterOutput');
+            const messageBox = document.getElementById('messageBox');
+
+            if (!letterOutput.textContent || letterOutput.textContent.includes('Please enter')) {
+                messageBox.textContent = 'Nothing to copy. Please generate the letter first.';
+                return;
+            }
+            
+            // Use the raw text content for copying
+            const textToCopy = letterOutput.textContent;
+
+            // Use the fallback method for copying text within the iframe
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                textarea.style.position = 'fixed'; // Prevents scrolling to bottom
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                messageBox.textContent = '✅ Letter successfully copied to clipboard!';
+                messageBox.classList.remove('text-red-600');
+                messageBox.classList.add('text-green-600');
+            } catch (err) {
+                messageBox.textContent = 'Failed to copy. Please manually select the text and copy.';
+                messageBox.classList.add('text-red-600');
+                messageBox.classList.remove('text-green-600');
+            }
+            setTimeout(() => {
+                messageBox.textContent = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
